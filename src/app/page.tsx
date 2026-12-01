@@ -5,8 +5,9 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ClubLeaders } from "@/components/club-leaders";
-import { Parallax } from "@/components/motion/parallax";
+import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
+import { ScrollScale } from "@/components/motion/scroll-scale";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { EventCard } from "@/components/event-card";
 import { Faq } from "@/components/faq";
@@ -39,8 +40,6 @@ export const metadata: Metadata = {
   },
 };
 
-// ~90 kB of Framer Motion + story viewer logic, only needed once a visitor
-// actually opens a story. Loads on idle so it never blocks first paint.
 const EventStories = dynamic(() =>
   import("@/components/event-stories").then((mod) => mod.EventStories),
 );
@@ -57,48 +56,109 @@ export default async function Home() {
       acceptedAnswer: { "@type": "Answer", text: answer },
     })),
   };
-  return <>
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-    />
-    <Hero />
-    <main>
-      <section className="members-section page-shell">
-        <Reveal className="members-section__visual">
-          <Parallax distance={44} className="members-section__photo">
-            <Image
-              src="https://res.cloudinary.com/drzwqhmsd/image/upload/v1789570257/plbwxm6u9azdpcpiz8cn.jpg"
-              alt="ECLIPSE members photography"
-              fill
-              priority
-              sizes="100vw"
-            />
-          </Parallax>
-          <div className="members-section__number"><strong>20+</strong><span>Active<br />Members</span></div>
-          <p className="members-section__caption">Growing one question, workshop and conversation at a time.</p>
-        </Reveal>
-      </section>
-      <section className="section section--events page-shell">
-        <SectionHeading eyebrow="What’s in motion" title="Latest events." copy="The latest three moments from the ECLIPSE calendar." action={<Link href="/events" className="text-link">View all events <ArrowRight size={16} /></Link>} />
-        {latestEvents.length ? (
-          <>
-            <div className="mb-10">
-              <Suspense fallback={null}>
-                <EventStories events={latestEvents} />
-              </Suspense>
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+      />
+      <Hero />
+      <main>
+        <section id="showcase" className="members-section page-shell scroll-mt-24">
+          <Reveal animation="imageCurtain" className="members-section__visual">
+            <ScrollScale fromScale={1.12} toScale={1} drift={34} className="members-section__photo">
+              <Image
+                src="https://res.cloudinary.com/drzwqhmsd/image/upload/v1796161901/y7ushpxrr6fi29ao76tn.jpg"
+                alt="ECLIPSE members photography"
+                fill
+                priority
+                sizes="100vw"
+              />
+            </ScrollScale>
+            <div className="members-section__scrim" aria-hidden="true" />
+            <div className="members-section__number">
+              <strong className="tabular-nums">
+                <CountUp to={40} suffix="+" duration={1.4} />
+              </strong>
+              <span>
+                Active
+                <br />
+                Members
+              </span>
             </div>
-            <Stagger className="event-grid">{latestEvents.map((event, index) => <StaggerItem key={event.id}><EventCard event={event} index={index} /></StaggerItem>)}</Stagger>
-          </>
-        ) : (
-          <Reveal><div className="content-empty"><p className="eyebrow">Calendar in preparation</p><h3>New ECLIPSE events will appear here.</h3><p>The programme will be published as the club confirms each date.</p></div></Reveal>
-        )}
-      </section>
-      <section className="leaders-section">
-        <Reveal><ClubLeaders leaders={leaders} /></Reveal>
-      </section>
-      <section id="faqs" className="section faq-section page-shell scroll-mt-24"><SectionHeading eyebrow="Good to know" title={<>Questions, <em>answered.</em></>} /><Reveal><Faq /></Reveal></section>
-      <JoinSection />
-    </main>
-  </>;
+            <p className="members-section__caption">
+              Growing one question, workshop and conversation at a time.
+            </p>
+          </Reveal>
+        </section>
+
+        <section className="section section--events page-shell">
+          <SectionHeading
+            eyebrow="What’s in motion"
+            title={
+              <>
+                Latest <em>events.</em>
+              </>
+            }
+            copy="The latest three moments from the ECLIPSE calendar."
+            action={
+              <Link href="/events" className="text-link group">
+                <span>View all events</span>
+                <ArrowRight
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform duration-300 ease-out group-hover:translate-x-1"
+                />
+              </Link>
+            }
+          />
+          {latestEvents.length ? (
+            <>
+              <div className="mb-10">
+                <Suspense fallback={null}>
+                  <EventStories events={latestEvents} />
+                </Suspense>
+              </div>
+              <Stagger className="event-grid">
+                {latestEvents.map((event, index) => (
+                  <StaggerItem key={event.id}>
+                    <EventCard event={event} index={index} />
+                  </StaggerItem>
+                ))}
+              </Stagger>
+            </>
+          ) : (
+            <Reveal>
+              <div className="content-empty">
+                <p className="eyebrow">Calendar in preparation</p>
+                <h3>New ECLIPSE events will appear here.</h3>
+                <p>The programme will be published as the club confirms each date.</p>
+              </div>
+            </Reveal>
+          )}
+        </section>
+
+        <section className="leaders-section">
+          <ClubLeaders leaders={leaders} />
+        </section>
+
+        <section id="faqs" className="section faq-section page-shell scroll-mt-24">
+          <SectionHeading
+            eyebrow="Good to know"
+            title={
+              <>
+                Questions, <em>answered.</em>
+              </>
+            }
+          />
+          <Reveal>
+            <Faq />
+          </Reveal>
+        </section>
+
+        <JoinSection />
+      </main>
+    </>
+  );
 }

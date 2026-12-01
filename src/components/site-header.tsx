@@ -1,11 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Magnetic } from "@/components/motion/magnetic";
 import { SPRING, STAGGER, delayed, transitions } from "@/lib/motion";
 import { clipReveal } from "@/lib/motion-variants";
 
@@ -21,17 +22,35 @@ export function SiteHeader() {
   const [compact, setCompact] = useState(false);
   const { scrollY } = useScroll();
   const pathname = usePathname();
-  // Only flip the boolean when it actually changes — a scroll listener fires
-  // on every frame, so setState-ing the same value would re-render the whole
-  // header subtree constantly.
+  const reduced = useReducedMotion();
+
   useMotionValueEvent(scrollY, "change", (value) => {
-    setCompact((previous) => (previous !== (value > 16) ? value > 16 : previous));
+    const nextCompact = value > 18;
+    setCompact((previous) => (previous !== nextCompact ? nextCompact : previous));
   });
+
+  // Lock body scroll and listen for Escape while the mobile drawer is open.
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const isRouteActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className={`site-header ${compact ? "site-header--compact" : ""}`}>
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
+        initial={reduced ? false : { opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={transitions.base}
       >
@@ -43,13 +62,13 @@ export function SiteHeader() {
 
       <nav className="desktop-nav" aria-label="Primary navigation">
         {links.map((link, index) => {
-          const isActive = pathname === link.href;
+          const isActive = isRouteActive(link.href);
           return (
             <motion.div
               key={link.href}
-              initial={{ opacity: 0, y: 10 }}
+              initial={reduced ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={delayed(transitions.base, 0.08 + index * STAGGER.base)}
+              transition={delayed(transitions.base, 0.06 + index * STAGGER.tight)}
             >
               <Link
                 href={link.href}
@@ -58,7 +77,14 @@ export function SiteHeader() {
               >
                 <span className="nav-link__text">{link.label}</span>
                 <span className="nav-link__underline" aria-hidden="true" />
-                {isActive ? <motion.span layoutId="nav-active-pill" className="nav-link__active-bg" aria-hidden="true" transition={SPRING.snappy} /> : null}
+                {isActive ? (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    className="nav-link__active-bg"
+                    aria-hidden="true"
+                    transition={SPRING.snappy}
+                  />
+                ) : null}
               </Link>
             </motion.div>
           );
@@ -66,23 +92,32 @@ export function SiteHeader() {
       </nav>
 
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={reduced ? false : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={delayed(transitions.base, 0.36)}
+        transition={delayed(transitions.base, 0.28)}
         className="header-cta-wrap"
       >
-        <Link className="header-cta" href="/contact">
-          <span className="header-cta__label">Join us</span>
-          <span className="header-cta__icon" aria-hidden="true">
-            <ArrowUpRight size={14} strokeWidth={2.5} />
-          </span>
-        </Link>
+        <Magnetic strength={6}>
+          <Link className="header-cta" href="/contact">
+            <span className="header-cta__label">Join us</span>
+            <span className="header-cta__icon" aria-hidden="true">
+              <ArrowUpRight size={14} strokeWidth={2.5} />
+            </span>
+          </Link>
+        </Magnetic>
       </motion.div>
 
-      <button className="menu-button" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button
+        className="menu-button"
+        type="button"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="mobile-navigation"
+        onClick={() => setOpen((value) => !value)}
+      >
         <motion.span
           key={open ? "x" : "menu"}
-          initial={{ rotate: -90, opacity: 0, scale: 0.8 }}
+          initial={reduced ? false : { rotate: -90, opacity: 0, scale: 0.85 }}
           animate={{ rotate: 0, opacity: 1, scale: 1 }}
           transition={transitions.fast}
           style={{ display: "grid", placeItems: "center" }}
@@ -94,45 +129,47 @@ export function SiteHeader() {
       <AnimatePresence>
         {open && (
           <motion.nav
+            id="mobile-navigation"
             className="mobile-nav"
             aria-label="Mobile navigation"
-            variants={clipReveal}
-            initial="hidden"
+            variants={reduced ? undefined : clipReveal}
+            initial={reduced ? false : "hidden"}
             animate="visible"
             exit="exit"
           >
             <div className="mobile-nav__links">
               {links.map((link, index) => {
-                const isActive = pathname === link.href;
+                const isActive = isRouteActive(link.href);
                 return (
                   <motion.div
                     key={link.href}
                     className="mobile-nav__item"
-                    initial={{ y: 28, opacity: 0 }}
+                    initial={reduced ? false : { y: 24, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 12, opacity: 0 }}
-                    transition={delayed(transitions.base, 0.08 + index * STAGGER.base)}
+                    exit={reduced ? undefined : { y: 10, opacity: 0 }}
+                    transition={delayed(transitions.base, 0.06 + index * STAGGER.tight)}
                   >
                     <Link
                       href={link.href}
                       onClick={() => setOpen(false)}
                       className={`mobile-nav__link ${isActive ? "mobile-nav__link--active" : ""}`}
+                      aria-current={isActive ? "page" : undefined}
                     >
                       <span className="mobile-nav__index">0{index + 1}</span>
                       <span className="mobile-nav__label">{link.label}</span>
-                      <span className="mobile-nav__arrow" aria-hidden="true">↗</span>
+                      <ArrowUpRight className="mobile-nav__arrow" size={22} aria-hidden="true" />
                     </Link>
                   </motion.div>
                 );
               })}
             </div>
             <motion.div
-              initial={{ y: 16, opacity: 0 }}
+              initial={reduced ? false : { y: 14, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={delayed(transitions.base, 0.38)}
+              transition={delayed(transitions.base, 0.3)}
             >
               <Link className="button button--coral mobile-nav__cta" href="/contact" onClick={() => setOpen(false)}>
-                Join us <ArrowUpRight size={16} />
+                Join us <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             </motion.div>
           </motion.nav>

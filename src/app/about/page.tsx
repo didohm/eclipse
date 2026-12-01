@@ -2,7 +2,12 @@ import { ArrowRight, ArrowUpRight, Handshake, Megaphone, Users } from "lucide-re
 import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Reveal } from "@/components/reveal";
+import { Magnetic } from "@/components/motion/magnetic";
+import { Reveal } from "@/components/motion/reveal";
+import { ScrollScale } from "@/components/motion/scroll-scale";
+import { ScrollTimeline } from "@/components/motion/scroll-timeline";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { TextReveal } from "@/components/motion/text-reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { clubSocialLinks, site } from "@/lib/site";
 
@@ -47,7 +52,12 @@ const departments = [
     desc: "Organization & team life — recruitment, coordination and event management that keep everyone in rhythm.",
     Icon: Users,
   },
-  { index: "03", title: "External Relations & Research", desc: "Sponsoring & research — partnerships, sponsors and research projects that grow our impact beyond ESGEN.", Icon: Handshake },
+  {
+    index: "03",
+    title: "External Relations & Research",
+    desc: "Sponsoring & research — partnerships, sponsors and research projects that grow our impact beyond ESGEN.",
+    Icon: Handshake,
+  },
 ] as const;
 
 const timeline = [
@@ -87,6 +97,7 @@ function TikTokIcon(props: React.SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
 function LinkedInIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -94,9 +105,19 @@ function LinkedInIcon(props: React.SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
       <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
       <circle cx="12" cy="12" r="5" />
       <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
@@ -123,37 +144,44 @@ export default function AboutPage() {
       <section className="page-intro about-hero page-shell">
         <div className="about-hero__grid" aria-hidden="true" />
         <div className="about-hero__orb about-hero__orb--teal" aria-hidden="true" />
-        <div className="about-hero__orb about-hero__orb--gold" aria-hidden="true" />
         <div className="about-hero__inner">
-          <Reveal>
+          <div>
             <p className="eyebrow about-hero__eyebrow">
               <span aria-hidden="true" /> 01 — About ECLIPSE · ESGEN · Kolea — Est. 2025
             </p>
-            <h1>
-              <span className="about-hero__line-wrap">
-                <span className="about-hero__line">Built for the</span>
-              </span>
-              <span className="about-hero__line-wrap">
-                <span className="about-hero__line about-hero__line--accent">
+            <TextReveal
+              as="h1"
+              immediate
+              delay={0.06}
+              stagger={0.11}
+              lineClassName="about-hero__line"
+              lines={[
+                "Built for the",
+                <span key="curious" className="about-hero__line--accent">
                   <em>curious.</em>
-                </span>
-              </span>
-            </h1>
-            <p className="about-hero__copy">
-              ECLIPSE is a scientific and active student club at ESGEN, focused on discovery, research, workshops, events, and the
-              digital economy — where questions become practice.
-            </p>
-          </Reveal>
-          <Reveal delay={0.12} className="about-hero__media">
+                </span>,
+              ]}
+            />
+            <Reveal immediate delay={0.22}>
+              <p className="about-hero__copy">
+                ECLIPSE is a scientific and active student club at ESGEN, focused on discovery,
+                research, workshops, events, and the digital economy — where questions become
+                practice.
+              </p>
+            </Reveal>
+          </div>
+          <Reveal immediate animation="imageCurtain" delay={0.1} className="about-hero__media">
             <div className="about-hero__photo">
-              <Image
-                src="https://res.cloudinary.com/drzwqhmsd/image/upload/f_auto,q_auto/v1791989092/myrotfzho0burzrowmki.jpg"
-                alt="ECLIPSE club members"
-                fill
-                sizes="(max-width: 800px) 100vw, 50vw"
-                style={{ objectFit: "cover" }}
-                priority
-              />
+              <ScrollScale fromScale={1.1} toScale={1} drift={22} className="absolute inset-0">
+                <Image
+                  src="https://res.cloudinary.com/drzwqhmsd/image/upload/f_auto,q_auto/v1791989092/myrotfzho0burzrowmki.heic"
+                  alt="ECLIPSE club members"
+                  fill
+                  sizes="(max-width: 800px) 100vw, 50vw"
+                  style={{ objectFit: "cover" }}
+                  priority
+                />
+              </ScrollScale>
               <span className="about-hero__photo-label" aria-hidden="true">
                 ECLIPSE · In action
               </span>
@@ -161,11 +189,9 @@ export default function AboutPage() {
           </Reveal>
         </div>
 
-        <Reveal delay={0.12} className="about-hero__meta">
+        <Reveal immediate delay={0.18} className="about-hero__meta">
           <div className="about-hero__meta-left">
-            <p>
-              Est. 2025 · 20+ members · Open to all five ESGEN disciplines
-            </p>
+            <p>Est. 2025 · 40+ members · Open to all five ESGEN disciplines</p>
           </div>
           <div className="about-hero__meta-right">
             <span className="about-hero__scroll">
@@ -175,7 +201,7 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      {/* ─── Who we are + Approach ─── */}
+      {/* ─── Who we are + Departments ─── */}
       <section className="about-split about-split--with-approach page-shell">
         <Reveal className="about-split__copy">
           <p className="eyebrow">
@@ -189,12 +215,15 @@ export default function AboutPage() {
             share knowledge, and take scientific initiative together across the digital economy.
           </p>
           <p className="about-split__lead">
-            Three departments, one rhythm — <em>Marketing · HR · Research</em> — so every talent finds its place and its people.
+            Three departments, one rhythm — <em>Marketing · HR · Research</em> — so every talent
+            finds its place and its people.
           </p>
           <div className="about-split__actions">
-            <Link className="button button--navy" href="/contact">
-              Connect with the club <ArrowRight size={16} />
-            </Link>
+            <Magnetic strength={7}>
+              <Link className="button button--navy" href="/contact">
+                Connect with the club <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </Magnetic>
           </div>
         </Reveal>
 
@@ -223,22 +252,21 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      {/* ─── Redesigned Timeline — the signature element ─── */}
+      {/* ─── Scroll-scrubbed Timeline ─── */}
       <section className="about-timeline-section page-shell">
         <SectionHeading
           eyebrow="Our trajectory"
-          title="A history in forward motion."
+          title={
+            <>
+              A history in forward <em>motion.</em>
+            </>
+          }
           copy="From a founding question to a campus-wide research circle — three phases, one continuous line."
         />
-        <div className="about-timeline">
-          <div className="about-timeline__spine" aria-hidden="true">
-            <span className="about-timeline__spine-line" />
-            <span className="about-timeline__spine-progress" />
-          </div>
-
+        <ScrollTimeline className="about-timeline">
           <ol className="about-timeline__list">
             {timeline.map((item, idx) => (
-              <Reveal key={item.phase} delay={idx * 0.1}>
+              <Reveal key={item.phase} delay={idx * 0.08}>
                 <li className={`about-timeline__item about-timeline__item--${item.accent}`}>
                   <div className="about-timeline__rail" aria-hidden="true">
                     <span className="about-timeline__dot">
@@ -249,7 +277,9 @@ export default function AboutPage() {
                   <div className="about-timeline__year-wrap">
                     <span className="about-timeline__year">{item.year}</span>
                     <span className="about-timeline__phase">{item.phase}</span>
-                    <span className={`about-timeline__badge about-timeline__badge--${item.accent}`}>{item.status}</span>
+                    <span className={`about-timeline__badge about-timeline__badge--${item.accent}`}>
+                      {item.status}
+                    </span>
                   </div>
 
                   <div className="about-timeline__card">
@@ -268,7 +298,7 @@ export default function AboutPage() {
             ))}
           </ol>
 
-          <Reveal delay={0.35} className="about-timeline__footer">
+          <Reveal delay={0.2} className="about-timeline__footer">
             <p>
               <span className="about-timeline__footer-dash" aria-hidden="true">
                 —
@@ -279,22 +309,23 @@ export default function AboutPage() {
               </Link>
             </p>
           </Reveal>
-        </div>
+        </ScrollTimeline>
       </section>
 
       {/* ─── ESGEN home + fields ─── */}
       <section className="esgen-section">
         <div className="page-shell esgen-section__grid">
-          <Reveal>
+          <Reveal animation="imageCurtain">
             <div className="esgen-section__media">
-              <Image
-                src="https://res.cloudinary.com/drzwqhmsd/image/upload/v1788107556/srnkkq2mnu7ygaw48zsf.webp"
-                alt="ESGEN campus photography"
-                fill
-                sizes="(max-width: 800px) 100vw, 50vw"
-                style={{ objectFit: "cover" }}
-                priority
-              />
+              <ScrollScale fromScale={1.1} toScale={1} drift={24} className="absolute inset-0">
+                <Image
+                  src="https://res.cloudinary.com/drzwqhmsd/image/upload/v1788107556/srnkkq2mnu7ygaw48zsf.webp"
+                  alt="ESGEN campus photography"
+                  fill
+                  sizes="(max-width: 800px) 100vw, 50vw"
+                  style={{ objectFit: "cover" }}
+                />
+              </ScrollScale>
               <span className="esgen-section__media-label" aria-hidden="true">
                 ESGEN · Kolea University Hub
               </span>
@@ -320,12 +351,19 @@ export default function AboutPage() {
               Higher School of Management &amp; <em>Digital Economy.</em>
             </h2>
             <p className="large-copy">
-              Based in the Kolea University Hub, ESGEN shapes the future of digital
-              management, finance, and information governance.
+              Based in the Kolea University Hub, ESGEN shapes the future of digital management,
+              finance, and information governance.
             </p>
-            <a href="https://www.esgen.edu.dz/" target="_blank" rel="noreferrer" className="button button--navy">
-              Visit ESGEN website <ArrowUpRight size={16} />
-            </a>
+            <Magnetic strength={6}>
+              <a
+                href="https://www.esgen.edu.dz/"
+                target="_blank"
+                rel="noreferrer"
+                className="button button--navy"
+              >
+                Visit ESGEN website <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </Magnetic>
             <div className="esgen-fields">
               <p className="esgen-fields__label">Open to all five specialties</p>
               <ul>
@@ -338,7 +376,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ─── Social Connect — clearly visible ─── */}
+      {/* ─── Social Connect ─── */}
       <section className="about-social-section page-shell">
         <div className="about-social__header">
           <Reveal>
@@ -355,17 +393,19 @@ export default function AboutPage() {
           <Reveal delay={0.08} className="about-social__aside">
             <p>
               <span className="about-social__aside-label">Reach us directly</span>
-              <a href="mailto:eclipse_club@esgen.edu.dz" className="about-social__email">
-                eclipse_club@esgen.edu.dz <ArrowUpRight size={13} aria-hidden="true" />
+              <a href={`mailto:${site.email}`} className="about-social__email">
+                {site.email} <ArrowUpRight size={13} aria-hidden="true" />
               </a>
-              <span className="about-social__aside-note">For membership, collaborations &amp; press</span>
+              <span className="about-social__aside-note">
+                For membership, collaborations &amp; press
+              </span>
             </p>
           </Reveal>
         </div>
 
-        <div className="about-social__grid">
-          {clubSocialLinks.map((link, idx) => (
-            <Reveal key={link.label} delay={idx * 0.07}>
+        <Stagger className="about-social__grid">
+          {clubSocialLinks.map((link) => (
+            <StaggerItem key={link.label}>
               <a
                 href={link.href}
                 target="_blank"
@@ -383,13 +423,12 @@ export default function AboutPage() {
                 <span className="about-social__card-arrow" aria-hidden="true">
                   <ArrowUpRight size={16} />
                 </span>
-                <span className="about-social__card-hover" aria-hidden="true" />
               </a>
-            </Reveal>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
 
-        <Reveal delay={0.28} className="about-social__footer">
+        <Reveal delay={0.2} className="about-social__footer">
           <span>ESGEN · Kolea — Est. 2025</span>
           <span aria-hidden="true" className="about-social__footer-dot">
             ·
@@ -400,7 +439,6 @@ export default function AboutPage() {
           </Link>
         </Reveal>
       </section>
-
     </main>
   );
 }

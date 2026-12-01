@@ -109,37 +109,41 @@ export function EventStories({ events }: { events: ClubEvent[] }) {
         {stories.map((story, idx) => {
           const isSeen = seen.includes(story.id);
           return (
-            <button
+            <motion.button
               key={story.id}
               type="button"
               role="listitem"
               onClick={() => open(idx)}
+              whileTap={{ scale: 0.94 }}
               aria-label={`Open story: ${story.title}`}
-              className="group flex w-[64px] shrink-0 flex-col items-center gap-2.5 sm:w-[78px]"
+              className="group flex w-[68px] shrink-0 flex-col items-center gap-2.5 sm:w-[82px]"
             >
               <span
-                className="rounded-full p-[3px] transition-transform duration-300 group-hover:scale-105"
-                style={{ background: isSeen ? "#CCCCCC" : UNSEEN_RING, boxShadow: "0 1px 6px rgba(0,0,0,0.08)" }}
+                className="rounded-full p-[3px] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                style={{
+                  background: isSeen ? "var(--line)" : UNSEEN_RING,
+                  boxShadow: isSeen ? "none" : "0 4px 14px rgba(8,43,64,0.1)",
+                }}
               >
-                <span className="block rounded-full bg-white p-[2px]">
+                <span className="block rounded-full bg-[var(--paper)] p-[2px]">
                   <span className="relative block h-[52px] w-[52px] overflow-hidden rounded-full sm:h-[60px] sm:w-[60px]">
                     <Image
                       src={storyCover(story)}
                       alt=""
                       fill
                       sizes="60px"
-                      className="object-cover"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                     />
                   </span>
                 </span>
               </span>
               <span
-                className="w-full truncate text-center text-[11.5px] font-medium tracking-[-0.01em] sm:text-[13px]"
-                style={{ color: isSeen ? "#CCCCCC" : "var(--ink)" }}
+                className="w-full truncate text-center text-[12px] font-medium tracking-[-0.01em] transition-colors duration-200 group-hover:text-[var(--coral-deep)] sm:text-[13px]"
+                style={{ color: isSeen ? "var(--ink-soft)" : "var(--ink)" }}
               >
                 {story.title}
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
@@ -232,12 +236,12 @@ function StoryViewer({
       const current = itemIdxRef.current;
       barRefs.current.forEach((el, i) => {
         if (!el) return;
-        el.style.width = i < current ? "100%" : "0%";
+        el.style.transform = `scaleX(${i < current ? 1 : 0})`;
       });
       const loop = () => {
         const p = Math.min(1, (Date.now() - startRef.current) / totalRef.current);
         const el = barRefs.current[itemIdxRef.current];
-        if (el) el.style.width = `${p * 100}%`;
+        if (el) el.style.transform = `scaleX(${p})`;
         if (p < 1) raf.current = requestAnimationFrame(loop);
       };
       raf.current = requestAnimationFrame(loop);
@@ -413,8 +417,8 @@ function StoryViewer({
                     ref={(el) => {
                       barRefs.current[i] = el;
                     }}
-                    className="h-full rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.25)]"
-                    style={{ width: i < itemIdx ? "100%" : "0%" }}
+                    className="h-full w-full origin-left rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.25)] will-change-transform"
+                    style={{ transform: `scaleX(${i < itemIdx ? 1 : 0})` }}
                   />
                 </div>
               ))}

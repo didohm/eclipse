@@ -1,18 +1,18 @@
 "use client";
 
-import { Lato } from "next/font/google";
-import { UserStar } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
-import { TextReveal } from "@/components/motion/text-reveal";
-
+import { SectionHeading } from "@/components/section-heading";
 import { Marquee } from "@/components/ui/marquee";
+import { DURATION, EASE, VIEWPORT } from "@/lib/motion";
 import type { Leader } from "@/lib/types";
-
-const lato = Lato({ weight: "400", subsets: ["latin"], display: "swap" });
 
 export function ClubLeaders({ leaders }: { leaders: Leader[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   const [progress, setProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const handleTrackScroll = useCallback(() => {
     const el = trackRef.current;
@@ -22,220 +22,179 @@ export function ClubLeaders({ leaders }: { leaders: Leader[] }) {
   }, []);
 
   return (
-    <section className="relative w-full overflow-hidden pb-12 md:pb-16">
-      {/* decorative curve, bottom-right — ECLIPSE ink at low opacity */}
-      <div aria-hidden="true" className="pointer-events-none">
-        <svg
-          className="absolute right-0 bottom-0 text-[var(--ink)] opacity-10"
-          fill="none"
-          height="154"
-          viewBox="0 0 460 154"
-          width="460"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <g clipPath="url(#club-leaders-clip)">
-            <path
-              d="M-87.463 458.432C-102.118 348.092 -77.3418 238.841 -15.0744 188.274C57.4129 129.408 180.708 150.071 351.748 341.128C278.246 -374.233 633.954 380.602 548.123 42.7707"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="40"
-            />
-          </g>
-          <defs>
-            <clipPath id="club-leaders-clip">
-              <rect fill="white" height="154" width="460" />
-            </clipPath>
-          </defs>
-        </svg>
+    <section className="leaders-band relative w-full overflow-hidden" aria-labelledby="leaders-heading">
+      <div className="page-shell">
+        <SectionHeading
+          eyebrow="The people behind the circle"
+          title={
+            <span id="leaders-heading">
+              Club <em>leaders.</em>
+            </span>
+          }
+          copy="Meet the ESGEN students organizing workshops, research sprints, and community initiatives across campus."
+          action={
+            leaders.length > 0 ? (
+              <div className="hidden items-center gap-3 sm:flex">
+                <span className="font-mono text-[11px] tracking-[0.1em] text-[var(--ink-soft)] uppercase tabular-nums">
+                  {String(leaders.length).padStart(2, "0")} members
+                </span>
+                {!reduced && (
+                  <button
+                    type="button"
+                    onClick={() => setPaused((value) => !value)}
+                    aria-pressed={paused}
+                    aria-label={paused ? "Resume leaders marquee" : "Pause leaders marquee"}
+                    className="leaders-toggle"
+                  >
+                    {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+                    <span>{paused ? "Play" : "Pause"}</span>
+                  </button>
+                )}
+              </div>
+            ) : undefined
+          }
+        />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="mx-auto mb-12 flex max-w-5xl flex-col items-center px-6 text-center lg:px-0">
-          <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--ink)] text-white">
-            <UserStar size={24} aria-hidden="true" />
-          </div>
-
-          <p className="eyebrow">The people behind the circle</p>
-          <TextReveal
-            as="h2"
-            delay={0.06}
-            lineClassName="relative mt-3 font-medium text-4xl tracking-tight text-[var(--ink)] sm:text-5xl"
-            lines={[
-              <>
-                Club leaders.
-                <svg
-                  aria-hidden="true"
-                  className="absolute -top-2 -right-4 -z-10 w-16 text-[var(--ink)] opacity-10 sm:-right-8 sm:w-24"
-                  fill="currentColor"
-                  height="86"
-                  viewBox="0 0 108 86"
-                  width="108"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M38.8484 16.236L15 43.5793L78.2688 15L18.1218 71L93 34.1172L70.2047 65.2739"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="28"
-                  />
-                </svg>
-              </>,
-            ]}
-          />
-          <p className="mt-4 max-w-2xl text-[var(--ink-soft)]">
-            Meet the students shaping ECLIPSE&rsquo;s next chapter.
-          </p>
-        </div>
-
-        {leaders.length ? (
-          <>
-            {/* Mobile: swipeable snap carousel (native touch swipe) */}
-            <div className="relative w-full sm:hidden">
-              <div
-                ref={trackRef}
-                data-lenis-prevent
-                onScroll={handleTrackScroll}
-                className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto overscroll-x-contain px-6 pt-1 pb-2 [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch]"
+      {leaders.length ? (
+        <>
+          {/* Mobile: native touch snap carousel with GPU scaleX progress bar */}
+          <div className="relative w-full sm:hidden">
+            <div
+              ref={trackRef}
+              data-lenis-prevent
+              onScroll={handleTrackScroll}
+              className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-3 [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch]"
+            >
+              {leaders.map((leader, index) => (
+                <LeaderCard key={leader.id} leader={leader} index={index} snap />
+              ))}
+            </div>
+            <div className="mt-4 flex items-center gap-3 px-4">
+              <span
+                aria-hidden="true"
+                className="font-mono text-[10px] tracking-[0.11em] text-[var(--ink-soft)] uppercase"
               >
-                {leaders.map((leader) => (
-                  <LeaderCard key={leader.id} leader={leader} snap />
-                ))}
-              </div>
-              {/* swipe hint + progress */}
-              <div className="mt-4 flex items-center gap-3 px-6">
-                <p
-                  aria-hidden="true"
-                  className="font-mono text-[10px] tracking-[0.11em] text-[var(--ink-soft)] uppercase"
-                >
-                  Swipe
-                </p>
+                Swipe
+              </span>
+              <div
+                className="h-[2px] flex-1 overflow-hidden rounded-full bg-[var(--line)]"
+                role="progressbar"
+                aria-label="Leaders carousel progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progress * 100)}
+              >
                 <div
-                  className="h-[2px] flex-1 overflow-hidden rounded-full bg-[var(--line)]"
-                  role="progressbar"
-                  aria-label="Leaders carousel progress"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(progress * 100)}
-                >
-                  <div
-                    className="h-full rounded-full bg-[var(--ink)] transition-[width] duration-150"
-                    style={{ width: `${Math.max(8, progress * 100)}%` }}
-                  />
-                </div>
-                <p className="font-mono text-[10px] tracking-[0.11em] text-[var(--ink-soft)] tabular-nums">
-                  {leaders.length}
-                </p>
-              </div>
-            </div>
-
-            {/* Desktop / tablet: auto-scrolling marquee */}
-            <div className="relative hidden w-full sm:block">
-              <div className="pointer-events-none absolute top-0 left-0 z-10 h-full w-8 bg-gradient-to-r from-[var(--paper)] to-transparent sm:w-32" />
-              <div className="pointer-events-none absolute top-0 right-0 z-10 h-full w-8 bg-gradient-to-l from-[var(--paper)] to-transparent sm:w-32" />
-
-              <Marquee className="[--gap:0.875rem] sm:[--gap:1.5rem]" pauseOnHover>
-                {leaders.map((leader) => (
-                  <LeaderCard key={leader.id} leader={leader} />
-                ))}
-              </Marquee>
-            </div>
-          </>
-        ) : (
-          <div className="mx-auto max-w-3xl px-6 text-center lg:px-0">
-            <p className="eyebrow">Team in preparation</p>
-            <h3 className="mt-3 text-2xl tracking-tight text-[var(--ink)]">
-              New ECLIPSE leaders will appear here.
-            </h3>
-            <p className="mt-3 text-[var(--ink-soft)]">
-              The lineup will be published as the club confirms each role.
-            </p>
-          </div>
-        )}
-
-        {leaders[0] && (
-          <div className="mx-auto mt-16 max-w-3xl px-6 text-center lg:px-0">
-            <p className="eyebrow mb-5">Kind words</p>
-            <p className="mb-8 text-lg leading-relaxed font-medium text-[var(--ink)] md:text-xl">
-              &ldquo;Together, we build a community where passion, teamwork, and
-              leadership come first.&rdquo;
-            </p>
-            <div className="flex flex-col items-center gap-3">
-              <div className="h-14 w-14 overflow-hidden rounded-full border border-[var(--line)] bg-[var(--ink)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  alt={leaders[0].name}
-                  loading="lazy"
-                  src={leaders[0].photoUrl}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full origin-left rounded-full bg-[var(--ink)] transition-transform duration-150 ease-out"
+                  style={{ transform: `scaleX(${Math.max(0.12, progress)})` }}
                 />
               </div>
-              <div className="text-center">
-                <p className="font-bold tracking-tight text-[var(--ink)]">
-                  {leaders[0].name}
-                </p>
-                <p className="font-mono text-[10px] tracking-[0.11em] text-[var(--ink-soft)] uppercase">
-                  {leaders[0].position}
-                </p>
-              </div>
+              <span className="font-mono text-[10px] tracking-[0.11em] text-[var(--ink-soft)] tabular-nums">
+                {String(leaders.length).padStart(2, "0")}
+              </span>
             </div>
           </div>
-        )}
-      </div>
+
+          {/* Desktop / tablet: edge-masked editorial marquee */}
+          <motion.div
+            className="relative hidden w-full sm:block"
+            initial={reduced ? false : { opacity: 0, y: 24 }}
+            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+            viewport={VIEWPORT}
+            transition={{ duration: DURATION.slow, ease: EASE.out }}
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 z-10 h-full w-16 bg-gradient-to-r from-[var(--paper)] to-transparent lg:w-32"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 right-0 z-10 h-full w-16 bg-gradient-to-l from-[var(--paper)] to-transparent lg:w-32"
+            />
+
+            <Marquee
+              className="py-2 [--duration:46s] [--gap:1.25rem] lg:[--gap:1.5rem]"
+              pauseOnHover
+              paused={paused}
+            >
+              {leaders.map((leader, index) => (
+                <LeaderCard key={leader.id} leader={leader} index={index} />
+              ))}
+            </Marquee>
+          </motion.div>
+        </>
+      ) : (
+        <div className="page-shell">
+          <div className="content-empty">
+            <p className="eyebrow">Team in preparation</p>
+            <h3>New ECLIPSE leaders will appear here.</h3>
+            <p>The lineup will be published as the club confirms each role.</p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 
-function LeaderCard({ leader, snap = false }: { leader: Leader; snap?: boolean }) {
+function LeaderCard({
+  leader,
+  index,
+  snap = false,
+}: {
+  leader: Leader;
+  index: number;
+  snap?: boolean;
+}) {
   return (
-    <div
-      className={`group relative h-[360px] shrink-0 overflow-hidden rounded-xl bg-[var(--ink)] shadow-xl select-none [-webkit-tap-highlight-color:transparent] sm:h-[400px] sm:w-[300px] ${snap ? "w-[72vw] max-w-[280px] snap-center" : "w-[clamp(210px,68vw,250px)]"}`}
+    <article
+      className={`leader-editorial-card group ${
+        snap ? "w-[78vw] max-w-[296px] snap-center" : "w-[292px] lg:w-[318px]"
+      }`}
     >
-      {/* Plain <img>: leader portraits come from the admin panel
-          (any host), not covered by images.remotePatterns. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        alt={leader.name}
-        loading="lazy"
-        draggable={false}
-        src={leader.photoUrl}
-        className="absolute inset-0 h-full w-full object-cover saturate-100 transition-all duration-[800ms] ease-[cubic-bezier(.15,.45,.15,1.2)] [@media(hover:hover)]:saturate-[.2] [@media(hover:hover)]:group-hover:scale-[1.07] [@media(hover:hover)]:group-hover:saturate-100"
-      />
-      {/* info card — always visible on touch devices, hover/focus
-          reveal only where a hover capability exists */}
-      <div
-        className={`absolute right-3 bottom-4 left-3 z-10 flex translate-y-0 scale-100 items-center justify-between gap-3 rounded-lg bg-white p-3 opacity-100 shadow-xl transition-all duration-[800ms] ease-[cubic-bezier(.15,.45,.15,1.2)] group-focus-within:bottom-[25px] group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:opacity-100 [@media(hover:hover)]:bottom-[15px] [@media(hover:hover)]:translate-y-[50px] [@media(hover:hover)]:scale-50 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:bottom-[25px] [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:scale-100 [@media(hover:hover)]:group-hover:opacity-100 ${lato.className}`}
-      >
+      <div className="leader-editorial-card__media">
+        {/* Plain <img>: leader portraits come from the admin panel (any host). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          alt={leader.name}
+          loading="lazy"
+          draggable={false}
+          src={leader.photoUrl}
+          className="leader-editorial-card__img"
+        />
+        <span className="leader-editorial-card__index" aria-hidden="true">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <div className="leader-editorial-card__scrim" aria-hidden="true" />
+      </div>
+
+      <div className="leader-editorial-card__plate">
         <div className="min-w-0">
-          <p className="truncate text-[17px] leading-tight text-neutral-900 sm:text-[20px]">
-            {leader.name}
-          </p>
-          <p className="mt-1 truncate text-[13.5px] text-[#585858] sm:text-[15px]">
-            {leader.position}
-          </p>
+          <h3 className="leader-editorial-card__name">{leader.name}</h3>
+          <p className="leader-editorial-card__role">{leader.position}</p>
         </div>
+
         {leader.linkedinUrl && (
           <a
             href={leader.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${leader.name} on LinkedIn`}
-            className="group/link grid h-11 w-11 flex-shrink-0 place-items-center rounded-full text-neutral-900 [-webkit-tap-highlight-color:transparent] transition-transform duration-200 [@media(hover:hover)]:hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+            className="leader-editorial-card__link"
           >
             <LinkedInIcon />
           </a>
         )}
       </div>
-    </div>
+    </article>
   );
 }
 
 function LinkedInIcon() {
   return (
     <svg
-      width={24}
-      height={24}
+      width={20}
+      height={20}
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"

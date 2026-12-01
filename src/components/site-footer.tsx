@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, Mail } from "lucide-react";
-import { clubSocialLinks } from "@/lib/site";
-import { delayed, transitions } from "@/lib/motion";
+import { Magnetic } from "@/components/motion/magnetic";
+import { requestSmoothScroll } from "@/components/smooth-scroll";
+import { clubSocialLinks, site } from "@/lib/site";
+import { DURATION, EASE, VIEWPORT, delayed } from "@/lib/motion";
 
 function TikTokIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -82,7 +84,7 @@ const footerLinks: FooterSection[] = [
     ],
   },
   {
-    label: "Social Links",
+    label: "Social",
     links: clubSocialLinks.map((link) => ({
       title: link.label,
       href: link.href,
@@ -93,58 +95,69 @@ const footerLinks: FooterSection[] = [
 ];
 
 export function SiteFooter() {
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToTop = () => requestSmoothScroll(0);
 
   return (
     <footer
       aria-labelledby="footer-heading"
-      className="relative mx-3 mb-0 flex flex-col items-center justify-center rounded-b-none rounded-t-[2rem] border border-b-0 border-[var(--line)] bg-[var(--white)] bg-[radial-gradient(35%_128px_at_50%_0%,rgba(244,88,55,0.08),transparent)] px-5 py-7 sm:px-6 sm:py-8 md:mx-6 md:mb-0 md:rounded-b-none md:rounded-t-[2.5rem] lg:py-9"
+      className="site-footer border-t border-[var(--line)] bg-[var(--white)]"
     >
       <h2 id="footer-heading" className="sr-only">
         ECLIPSE site footer
       </h2>
-      <div className="absolute top-0 right-1/2 left-1/2 h-px w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--ink)]/20 blur" />
-      <div className="w-full max-w-6xl">
 
-      <div className="grid w-full gap-6 xl:grid-cols-3 xl:gap-8">
-        <AnimatedContainer className="space-y-3">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-3"
-            aria-label="ECLIPSE — Higher School of Management & Digital Economy — go to homepage"
-          >
-            <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-[var(--paper)] ring-1 ring-[var(--line)] transition-shadow duration-300 group-hover:shadow-md">
-              <Image
-                src="/eclipse-logo.png"
-                alt="ECLIPSE club logo"
-                width={40}
-                height={40}
-                className="h-10 w-10 object-contain transition-transform duration-500 ease-out group-hover:-rotate-6 group-hover:scale-105"
-              />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-mono text-[13px] font-bold tracking-[0.08em] text-[var(--ink)]">
-                ECLIPSE
+      <div className="page-shell py-12 md:py-16">
+        <div className="grid gap-10 xl:grid-cols-12 xl:gap-8">
+          <FooterColumn className="space-y-4 xl:col-span-5" delay={0}>
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-3"
+              aria-label="ECLIPSE — Higher School of Management & Digital Economy — go to homepage"
+            >
+              <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-[var(--paper)] ring-1 ring-[var(--line)] transition-transform duration-500 ease-out group-hover:-rotate-6">
+                <Image
+                  src="/eclipse-logo.png"
+                  alt="ECLIPSE club logo"
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 object-contain"
+                />
               </span>
-              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--ink-soft)] opacity-60">
-                ESGEN · KOLEA — EST. 2025
+              <span className="flex flex-col leading-none">
+                <span className="font-mono text-[13px] font-bold tracking-[0.1em] text-[var(--ink)]">
+                  ECLIPSE
+                </span>
+                <span className="mt-1 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-soft)] uppercase">
+                  ESGEN · KOLEA — EST. 2025
+                </span>
               </span>
-            </span>
-          </Link>
-          <p className="max-w-[300px] text-sm leading-[1.65] text-[var(--ink-soft)]">
-            A scientific &amp; digital student club at ESGEN — workshops, research sprints and events built around
-            curiosity.
-          </p>
-        </AnimatedContainer>
+            </Link>
 
-        <div className="mt-6 grid grid-cols-2 gap-6 md:grid-cols-3 xl:col-span-2 xl:mt-0">
-          {footerLinks.map((section, index) => (
-            <AnimatedContainer key={section.label} delay={0.1 + index * 0.1}>
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink)]">
+            <p className="max-w-[340px] text-[15px] leading-[1.65] text-[var(--ink-soft)]">
+              A scientific &amp; digital student club at ESGEN — workshops, research sprints, and
+              events built around curiosity.
+            </p>
+
+            <div className="pt-1">
+              <a
+                href={`mailto:${site.email}`}
+                className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--paper)] py-2 pr-4 pl-2 text-[13px] font-bold text-[var(--ink)] transition-colors duration-300 hover:border-[var(--ink)] hover:bg-[var(--ink)] hover:text-white"
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--coral-deep)] text-white transition-colors duration-300 group-hover:bg-[var(--coral)]">
+                  <Mail size={13} aria-hidden="true" />
+                </span>
+                <span className="truncate">{site.email}</span>
+              </a>
+            </div>
+          </FooterColumn>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 xl:col-span-7">
+            {footerLinks.map((section, index) => (
+              <FooterColumn key={section.label} delay={0.06 + index * 0.06}>
+                <h3 className="font-mono text-[11px] font-semibold tracking-[0.12em] text-[var(--ink-soft)] uppercase">
                   {section.label}
                 </h3>
-                <ul className="mt-3 space-y-1.5 text-sm text-[var(--ink-soft)]">
+                <ul className="mt-4 space-y-2.5 text-[15px] text-[var(--ink)]">
                   {section.links.map((link) => (
                     <li key={link.title}>
                       {link.external ? (
@@ -152,28 +165,25 @@ export function SiteFooter() {
                           href={link.href}
                           target="_blank"
                           rel="noreferrer"
-                          className="footer-link group relative inline-flex items-center py-0.5 transition-all duration-300 hover:translate-x-[3px] hover:text-[var(--coral-deep)]"
+                          className="footer-link group relative inline-flex items-center py-0.5 transition-transform duration-300 ease-out hover:translate-x-1 hover:text-[var(--coral-deep)]"
                         >
                           {link.icon && (
-                            <link.icon className="me-1.5 size-4 transition-transform duration-300 group-hover:scale-110" />
+                            <link.icon className="me-2 size-4 text-[var(--ink-soft)] transition-colors duration-300 group-hover:text-[var(--coral-deep)]" />
                           )}
-                          {link.title}
+                          <span>{link.title}</span>
                           <span
-                            className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[var(--coral)] transition-transform duration-300 ease-out group-hover:scale-x-100"
+                            className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[var(--coral-deep)] transition-transform duration-300 ease-out group-hover:scale-x-100"
                             aria-hidden="true"
                           />
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="footer-link group relative inline-flex items-center py-0.5 transition-all duration-300 hover:translate-x-[3px] hover:text-[var(--coral-deep)]"
+                          className="footer-link group relative inline-flex items-center py-0.5 transition-transform duration-300 ease-out hover:translate-x-1 hover:text-[var(--coral-deep)]"
                         >
-                          {link.icon && (
-                            <link.icon className="me-1.5 size-4 transition-transform duration-300 group-hover:scale-110" />
-                          )}
-                          {link.title}
+                          <span>{link.title}</span>
                           <span
-                            className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[var(--coral)] transition-transform duration-300 ease-out group-hover:scale-x-100"
+                            className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[var(--coral-deep)] transition-transform duration-300 ease-out group-hover:scale-x-100"
                             aria-hidden="true"
                           />
                         </Link>
@@ -181,79 +191,76 @@ export function SiteFooter() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            </AnimatedContainer>
-          ))}
+              </FooterColumn>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="mt-6 flex w-full flex-col items-center justify-between gap-3 border-t border-[var(--line)] pt-4 md:flex-row">
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-soft)]">
-          Kolea, Tipaza · Algeria
-        </p>
-        <a
-          href="mailto:eclipse_club@esgen.edu.dz"
-          className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--paper)] py-2 pl-2.5 pr-4 text-[11.5px] font-bold text-[var(--ink)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--coral-deep)] hover:bg-[var(--coral-deep)] hover:text-white hover:shadow-[0_8px_20px_rgba(244,88,55,0.35)] sm:pr-5 sm:text-[13px]"
-        >
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--coral-deep)] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-[var(--coral-deep)]">
-            <Mail size={13} aria-hidden="true" />
-          </span>
-          <span className="truncate">eclipse_club@esgen.edu.dz</span>
-        </a>
-        <button
-          type="button"
-          onClick={scrollToTop}
-          aria-label="Back to top"
-          title="Back to top"
-          className="grid h-10 w-10 place-items-center rounded-full border border-[var(--line)] text-[var(--ink)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--coral-deep)] hover:bg-[var(--coral-deep)] hover:text-white hover:shadow-[0_8px_20px_rgba(244,88,55,0.35)]"
-        >
-          <ArrowUp size={15} aria-hidden="true" />
-        </button>
-      </div>
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[var(--line)] pt-6 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-soft)] uppercase">
+            <span>© {new Date().getFullYear()} ECLIPSE</span>
+            <span aria-hidden="true" className="opacity-35">
+              ·
+            </span>
+            <span>Kolea, Tipaza · Algeria</span>
+            <span aria-hidden="true" className="opacity-35">
+              ·
+            </span>
+            <span>
+              Built by{" "}
+              <a
+                href="https://dido.framer.ai"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[var(--coral-deep)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
+              >
+                Boumedin Himich
+              </a>
+            </span>
+          </div>
 
-      <div className="mt-3 flex w-full flex-col items-center justify-between gap-2 border-t border-[var(--line)] pt-3 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-soft)] md:flex-row">
-        <p>© {new Date().getFullYear()} ECLIPSE — All rights reserved</p>
-        <p>
-          Developed by{" "}
-          <a
-            href="https://dido.framer.ai"
-            target="_blank"
-            rel="noreferrer"
-            className="group relative inline-flex font-bold transition-colors duration-300 hover:text-[var(--ink)]"
-            style={{ color: "var(--coral-deep)" }}
-          >
-            Boumedin Himich
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[var(--coral)] transition-transform duration-300 ease-out group-hover:scale-x-100"
-            />
-          </a>
-        </p>
-      </div>
+          <Magnetic strength={6}>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label="Back to top"
+              className="group inline-flex h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--paper)] px-4 font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--ink)] uppercase transition-colors duration-300 hover:border-[var(--ink)] hover:bg-[var(--ink)] hover:text-white"
+            >
+              <span>Top</span>
+              <ArrowUp
+                size={14}
+                aria-hidden="true"
+                className="transition-transform duration-300 ease-out group-hover:-translate-y-0.5"
+              />
+            </button>
+          </Magnetic>
+        </div>
       </div>
     </footer>
   );
 }
 
-type ViewAnimationProps = {
+function FooterColumn({
+  className,
+  delay = 0,
+  children,
+}: {
+  className?: string;
   delay?: number;
-  className?: ComponentProps<typeof motion.div>["className"];
   children: ReactNode;
-};
+}) {
+  const reduced = useReducedMotion();
 
-function AnimatedContainer({ className, delay = 0.1, children }: ViewAnimationProps) {
-  const shouldReduceMotion = useReducedMotion();
-
-  if (shouldReduceMotion) {
-    return children;
+  if (reduced) {
+    return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
-      initial={{ filter: "blur(4px)", translateY: -8, opacity: 0 }}
-      whileInView={{ filter: "blur(0px)", translateY: 0, opacity: 1 }}
-      viewport={{ once: true }}
-      transition={delayed(transitions.cinematic, delay)}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT}
+      transition={delayed({ duration: DURATION.slow, ease: EASE.out }, delay)}
       className={className}
     >
       {children}

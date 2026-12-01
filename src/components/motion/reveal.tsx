@@ -9,6 +9,7 @@ import {
   fadeUp,
   fadeUpLarge,
   fadeUpSmall,
+  imageCurtain,
   scaleIn,
   slideInLeft,
   slideInRight,
@@ -21,6 +22,7 @@ const ANIMATIONS = {
   fadeUpLarge,
   fade,
   scaleIn,
+  imageCurtain,
   blurIn,
   slideInLeft,
   slideInRight,
@@ -37,6 +39,8 @@ type RevealProps = {
   animation?: RevealAnimation;
   /** Viewport amount override — use a low value (e.g. 0.08) for tall blocks. */
   amount?: number;
+  /** Animate immediately on mount (for above-the-fold hero blocks). */
+  immediate?: boolean;
 };
 
 /** Injects a per-instance delay into a static variant's `visible` state. */
@@ -56,10 +60,30 @@ function withDelay(variants: Variants, delay: number): Variants {
  * the viewport. Renders a plain `div` (no animation) when the visitor prefers
  * reduced motion.
  */
-export function Reveal({ children, className, delay = 0, animation = "fadeUp", amount }: RevealProps) {
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  animation = "fadeUp",
+  amount,
+  immediate = false,
+}: RevealProps) {
   const reduced = useReducedMotion();
 
   if (reduced) return <div className={className}>{children}</div>;
+
+  if (immediate) {
+    return (
+      <motion.div
+        className={className}
+        variants={withDelay(ANIMATIONS[animation], delay)}
+        initial="hidden"
+        animate="visible"
+      >
+        {children}
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div

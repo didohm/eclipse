@@ -7,6 +7,7 @@ interface MarqueeProps {
   className?: string;
   style?: CSSProperties;
   pauseOnHover?: boolean;
+  paused?: boolean;
   reverse?: boolean;
   repeat?: number;
   children: ReactNode;
@@ -14,13 +15,15 @@ interface MarqueeProps {
 
 /**
  * Infinite horizontal marquee. Duplicates children `repeat` times
- * and translates -50% on a loop. Gap is driven by `--gap` so the
- * track stays seamless.
+ * and translates -100% - gap on a seamless GPU-composited loop.
+ * Pauses automatically on hover, keyboard focus-within, manual pause,
+ * or prefers-reduced-motion.
  */
 export function Marquee({
   className,
   style,
   pauseOnHover = false,
+  paused = false,
   reverse = false,
   repeat = 2,
   children,
@@ -28,8 +31,9 @@ export function Marquee({
   return (
     <div
       className={cn(
-        "group flex overflow-hidden [--gap:1.25rem] [--duration:45s]",
+        "group marquee flex overflow-hidden [--gap:1.25rem] [--duration:42s]",
         pauseOnHover && "marquee--pausable",
+        paused && "marquee--paused",
         className,
       )}
       style={style}

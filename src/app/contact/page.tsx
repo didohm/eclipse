@@ -1,7 +1,8 @@
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/motion/reveal";
+import { TextReveal } from "@/components/motion/text-reveal";
 import { site, socialLinks } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -70,12 +71,21 @@ export default function ContactPage() {
   return (
     <main className="contact-page inner-page">
       <section className="contact-intro-simple page-shell">
-        <Reveal>
-          <p className="eyebrow">Contact</p>
-          <h1>
-            Get in <em>touch.</em>
-          </h1>
-          <p className="contact-lede">Questions, ideas or collaborations — just write below and we&rsquo;ll reply.</p>
+        <p className="eyebrow">03 — Contact</p>
+        <TextReveal
+          as="h1"
+          immediate
+          delay={0.05}
+          lines={[
+            <span key="touch">
+              Get in <em>touch.</em>
+            </span>,
+          ]}
+        />
+        <Reveal immediate delay={0.16}>
+          <p className="contact-lede">
+            Questions, ideas, or collaborations — write below and we&rsquo;ll reply within 48 hours.
+          </p>
         </Reveal>
       </section>
 
@@ -83,13 +93,13 @@ export default function ContactPage() {
         <Reveal className="contact-info">
           <p className="eyebrow">Direct</p>
           <h2>Contact details</h2>
-          <a className="info-card" href="mailto:eclipse_club@esgen.edu.dz">
+          <a className="info-card" href={`mailto:${site.email}`}>
             <span className="info-card__icon info-card__icon--coral" aria-hidden="true">
               <Mail size={17} />
             </span>
             <span className="info-card__body">
               <span className="info-card__label">Email us</span>
-              <span className="info-card__value">eclipse_club@esgen.edu.dz</span>
+              <span className="info-card__value">{site.email}</span>
             </span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </a>

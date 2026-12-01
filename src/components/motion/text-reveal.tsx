@@ -18,20 +18,14 @@ type TextRevealProps = {
   delay?: number;
   /** Seconds between lines. */
   stagger?: number;
+  /** Animate immediately on mount (for above-the-fold heroes) instead of waiting on scroll. */
+  immediate?: boolean;
 };
 
 /**
  * Editorial masked-line reveal: each line rises out of its own clip mask,
  * producing the "type lifts off the baseline" effect. Lines cascade with a
  * shared rhythm. Reduced-motion visitors see the text immediately.
- *
- * ```tsx
- * <TextReveal
- *   as="h2"
- *   lines={["Questions,", <>into the <em>circle.</em></>]}
- *   lineClassName="hero__line"
- * />
- * ```
  */
 export function TextReveal({
   lines,
@@ -40,15 +34,16 @@ export function TextReveal({
   as = "div",
   delay = 0,
   stagger = 0.11,
+  immediate = false,
 }: TextRevealProps) {
   const reduced = useReducedMotion();
 
   const content = lines.map((line, index) => (
     // Clip wrapper: hides the line until it rises. The tiny padding trick
     // keeps descenders (g, y, p) from being clipped at rest.
-    <span key={index} className="block overflow-hidden pb-[0.09em] -mb-[0.09em]">
+    <span key={index} className="block overflow-hidden pb-[0.11em] -mb-[0.11em]">
       <motion.span
-        className={cn("block will-change-transform", lineClassName)}
+        className={cn("block origin-bottom-left will-change-transform", lineClassName)}
         variants={lineReveal}
       >
         {line}
@@ -67,13 +62,20 @@ export function TextReveal({
     }
   }
 
-  const shared = {
-    className,
-    variants: staggerContainer(stagger, delay),
-    initial: "hidden" as const,
-    whileInView: "visible" as const,
-    viewport: VIEWPORT,
-  };
+  const shared = immediate
+    ? {
+        className,
+        variants: staggerContainer(stagger, delay),
+        initial: "hidden" as const,
+        animate: "visible" as const,
+      }
+    : {
+        className,
+        variants: staggerContainer(stagger, delay),
+        initial: "hidden" as const,
+        whileInView: "visible" as const,
+        viewport: VIEWPORT,
+      };
 
   switch (as) {
     case "h1": return <motion.h1 {...shared}>{content}</motion.h1>;

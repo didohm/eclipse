@@ -83,12 +83,16 @@ export const dropIn: Variants = {
 };
 
 /**
- * Masked line reveal for headings. The wrapper clips, the child translates,
- * producing the "type rises out of the baseline" editorial effect.
+ * Masked line reveal for headings. The wrapper clips, the child translates
+ * with a whisper of editorial tilt that settles flat on the baseline.
  */
 export const lineReveal: Variants = {
-  hidden: { y: "115%" },
-  visible: { y: "0%", transition: { duration: DURATION.slower, ease: EASE.out } },
+  hidden: { y: "112%", rotate: 1.2 },
+  visible: {
+    y: "0%",
+    rotate: 0,
+    transition: { duration: DURATION.slower, ease: EASE.out },
+  },
 };
 
 /** Masked reveal that also fades — for smaller display text. */
@@ -108,6 +112,22 @@ export const clipReveal: Variants = {
     opacity: 1,
     clipPath: "inset(0 0 0% 0)",
     transition: { duration: DURATION.slow, ease: EASE.out },
+  },
+  exit: {
+    opacity: 0,
+    clipPath: "inset(0 0 100% 0)",
+    transition: { duration: DURATION.fast, ease: EASE.in },
+  },
+};
+
+/** Editorial photography curtain reveal — clips open while settling scale. */
+export const imageCurtain: Variants = {
+  hidden: { opacity: 0.4, clipPath: "inset(8% 0% 8% 0% round 20px)", scale: 1.06 },
+  visible: {
+    opacity: 1,
+    clipPath: "inset(0% 0% 0% 0% round 20px)",
+    scale: 1,
+    transition: { duration: DURATION.slower, ease: EASE.out },
   },
 };
 

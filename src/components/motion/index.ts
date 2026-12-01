@@ -14,3 +14,6 @@ export { Hoverable } from "./hoverable";
 export { Parallax } from "./parallax";
 export { CountUp } from "./count-up";
 export { ScrollProgress } from "./scroll-progress";
+export { Magnetic } from "./magnetic";
+export { ScrollScale } from "./scroll-scale";
+export { ScrollTimeline } from "./scroll-timeline";
