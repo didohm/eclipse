@@ -254,6 +254,7 @@ function Editor({
       role="dialog"
       aria-modal="true"
       aria-label={editing.kind === "leader" ? "Leader editor" : "Event editor"}
+      data-lenis-prevent
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -336,50 +337,52 @@ function LeaderEditor({
         <h2>{item ? item.name : "Add a club leader"}</h2>
       </div>
 
-      <div className="editor-grid-2">
-        <SimpleField label="Full name" required>
+      <div className="editor-body">
+        <div className="editor-grid-2">
+          <SimpleField label="Full name" required>
+            <input
+              value={form.name}
+              onChange={(e) => update("name", e.target.value)}
+              placeholder="Jane Doe"
+              autoFocus
+              required
+              minLength={2}
+            />
+          </SimpleField>
+          <SimpleField label="Position" required>
+            <input
+              value={form.position}
+              onChange={(e) => update("position", e.target.value)}
+              placeholder="President"
+              required
+              minLength={2}
+            />
+          </SimpleField>
+        </div>
+
+        <UploadField
+          label="Portrait"
+          type="leader"
+          value={form.photoUrl}
+          required
+          onChange={(url) => update("photoUrl", url)}
+          onRemove={() => update("photoUrl", "")}
+          onUploadingChange={setUploading}
+        />
+
+        <SimpleField label="LinkedIn URL" hint="Optional">
           <input
-            value={form.name}
-            onChange={(e) => update("name", e.target.value)}
-            placeholder="Jane Doe"
-            autoFocus
-            required
-            minLength={2}
-          />
-        </SimpleField>
-        <SimpleField label="Position" required>
-          <input
-            value={form.position}
-            onChange={(e) => update("position", e.target.value)}
-            placeholder="President"
-            required
-            minLength={2}
+            type="url"
+            inputMode="url"
+            value={form.linkedinUrl}
+            onChange={(e) => update("linkedinUrl", e.target.value)}
+            placeholder="https://linkedin.com/in/…"
           />
         </SimpleField>
       </div>
 
-      <UploadField
-        label="Portrait"
-        type="leader"
-        value={form.photoUrl}
-        required
-        onChange={(url) => update("photoUrl", url)}
-        onRemove={() => update("photoUrl", "")}
-        onUploadingChange={setUploading}
-      />
-
-      <SimpleField label="LinkedIn URL" hint="Optional">
-        <input
-          type="url"
-          inputMode="url"
-          value={form.linkedinUrl}
-          onChange={(e) => update("linkedinUrl", e.target.value)}
-          placeholder="https://linkedin.com/in/…"
-        />
-      </SimpleField>
-
       {error && (
-        <p className="form-error" role="alert">
+        <p className="form-error editor-error" role="alert">
           {error}
         </p>
       )}
@@ -487,104 +490,107 @@ function EventEditor({
         <h2>{item ? item.title : "Add an event"}</h2>
       </div>
 
-      <SimpleField label="Title" required>
-        <input
-          value={form.title}
-          onChange={(e) => update("title", e.target.value)}
-          placeholder="Design sprint Vol. 4"
-          autoFocus
-          required
-          minLength={2}
-        />
-      </SimpleField>
-
-      <div className="editor-grid-2 editor-grid-2--desc">
-        <SimpleField label="Short description" required>
-          <textarea
-            rows={2}
-            value={form.shortDescription}
-            onChange={(e) => update("shortDescription", e.target.value)}
-            placeholder="One line for cards…"
-            required
-            minLength={8}
-          />
-        </SimpleField>
-        <SimpleField label="Full description" required>
-          <textarea
-            rows={2}
-            value={form.fullDescription}
-            onChange={(e) => update("fullDescription", e.target.value)}
-            placeholder="Agenda, guests, takeaways…"
-            required
-            minLength={20}
-          />
-        </SimpleField>
-      </div>
-
-      <div className="editor-grid-2">
-        <SimpleField label="Date" required>
+      <div className="editor-body">
+        <SimpleField label="Title" required>
           <input
-            type="date"
-            value={form.date}
-            onChange={(e) => update("date", e.target.value)}
-            required
-          />
-        </SimpleField>
-        <SimpleField label="Location" required>
-          <input
-            value={form.location}
-            onChange={(e) => update("location", e.target.value)}
-            placeholder="Main hall"
+            value={form.title}
+            onChange={(e) => update("title", e.target.value)}
+            placeholder="Design sprint Vol. 4"
+            autoFocus
             required
             minLength={2}
           />
         </SimpleField>
+
+        <div className="editor-grid-2 editor-grid-2--desc">
+          <SimpleField label="Short description" required>
+            <textarea
+              rows={3}
+              value={form.shortDescription}
+              onChange={(e) => update("shortDescription", e.target.value)}
+              placeholder="One line for cards…"
+              required
+              minLength={8}
+            />
+          </SimpleField>
+          <SimpleField label="Full description" required>
+            <textarea
+              rows={3}
+              value={form.fullDescription}
+              onChange={(e) => update("fullDescription", e.target.value)}
+              placeholder="Agenda, guests, takeaways…"
+              required
+              minLength={20}
+            />
+          </SimpleField>
+        </div>
+
+        <div className="editor-grid-2">
+          <SimpleField label="Date" required>
+            <input
+              type="date"
+              value={form.date}
+              onChange={(e) => update("date", e.target.value)}
+              required
+            />
+          </SimpleField>
+          <SimpleField label="Location" required>
+            <input
+              value={form.location}
+              onChange={(e) => update("location", e.target.value)}
+              placeholder="Main hall"
+              required
+              minLength={2}
+            />
+          </SimpleField>
+        </div>
+
+        <UploadField
+          label={`Event images (${form.images.length})`}
+          type="event"
+          multiple
+          hint="First image is the cover — click any thumbnail to set cover"
+          onChange={addImage}
+          onUploadingChange={setUploading}
+        />
+
+        {form.images.length > 0 && (
+          <div className="thumb-grid" role="list" aria-label="Uploaded event images">
+            {form.images.map((url) => {
+              const isPrimary =
+                form.primaryImage === url || (!form.primaryImage && form.images[0] === url);
+              return (
+                <div key={url} role="listitem" className={`thumb${isPrimary ? " is-primary" : ""}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt="" loading="lazy" />
+                  <div className="thumb__bar">
+                    <button
+                      type="button"
+                      className="thumb__primary"
+                      onClick={() => update("primaryImage", url)}
+                      title={isPrimary ? "Cover image" : "Set as cover"}
+                    >
+                      {isPrimary && <Check size={12} />}
+                      <span>{isPrimary ? "Cover" : "Set cover"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="thumb__remove"
+                      onClick={() => removeImage(url)}
+                      aria-label="Remove image"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      <UploadField
-        label={`Event images (${form.images.length})`}
-        type="event"
-        multiple
-        hint="First image is the cover — click any thumbnail to set cover"
-        onChange={addImage}
-        onUploadingChange={setUploading}
-      />
-
-      {form.images.length > 0 && (
-        <div className="thumb-grid" role="list" aria-label="Uploaded event images">
-          {form.images.map((url) => {
-            const isPrimary = form.primaryImage === url || (!form.primaryImage && form.images[0] === url);
-            return (
-              <div key={url} role="listitem" className={`thumb${isPrimary ? " is-primary" : ""}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" loading="lazy" />
-                <div className="thumb__bar">
-                  <button
-                    type="button"
-                    className="thumb__primary"
-                    onClick={() => update("primaryImage", url)}
-                    title={isPrimary ? "Cover image" : "Set as cover"}
-                  >
-                    {isPrimary && <Check size={12} />}
-                    {isPrimary ? "Cover" : "Set cover"}
-                  </button>
-                  <button
-                    type="button"
-                    className="thumb__remove"
-                    onClick={() => removeImage(url)}
-                    aria-label="Remove image"
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
       {error && (
-        <p className="form-error" role="alert">
+        <p className="form-error editor-error" role="alert">
           {error}
         </p>
       )}
@@ -729,7 +735,7 @@ function UploadField({
   }
 
   return (
-    <div className="upload-field">
+    <div className="upload-field upload-field--multi">
       <span className="form-field__label">
         {label} <i aria-hidden="true">*</i>
         {hint && <em>{hint}</em>}
